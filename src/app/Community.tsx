@@ -78,9 +78,9 @@ export function TextSignup({ highlight = false, title = "never miss a drop", sub
 }
 
 const KINDS = [
-  { id: "bake", label: "a new bake" },
-  { id: "inclusion", label: "a bread add-in" },
-  { id: "other", label: "something else" },
+  { id: "bake", label: "new bake" },
+  { id: "inclusion", label: "bread add-in" },
+  { id: "other", label: "other" },
 ] as const;
 
 /** "What should I bake next?" card. */
@@ -124,9 +124,9 @@ export function SuggestBox({ embedded = false }: { embedded?: boolean }) {
             ? <b style={{ fontSize: 15 }}>Suggest your own</b>
             : <><h2 style={{ fontSize: 24 }}>what should i bake next?</h2>
                 <p style={{ margin: 0, fontSize: 14, fontWeight: 600 }}>Got a craving? Suggest a new bake or a mix-in for the bread.</p></>}
-          <div className="toggle" role="group" aria-label="What kind of idea" style={{ alignSelf: "flex-start", flexWrap: "wrap", background: "#fff" }}>
+          <div className="pick-chips" role="group" aria-label="What kind of idea">
             {KINDS.map((k) => (
-              <button key={k.id} type="button" aria-pressed={kind === k.id} onClick={() => setKind(k.id)} style={{ minHeight: 40 }}>{k.label}</button>
+              <button key={k.id} type="button" aria-pressed={kind === k.id} onClick={() => setKind(k.id)}>{k.label}</button>
             ))}
           </div>
           <div className="field">
