@@ -41,10 +41,13 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   if (!db) return <main className="page"><div className="error">The database isn&apos;t connected.</div></main>;
 
   const { count: pendingReviews } = await db.from("reviews").select("id", { count: "exact", head: true }).eq("status", "pending");
+  // Fails quietly (no count) until 005-texts-and-ideas.sql has been run.
+  const { count: newIdeas } = await db.from("suggestions").select("id", { count: "exact", head: true }).eq("status", "new");
   const nav = (
     <nav className="nav-grid">
       <Link href="/admin/menu" className="menu-link"><span>Menu &amp; recipes</span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M9 5l7 7-7 7" /></svg></Link>
       <Link href="/admin/reviews" className="menu-link"><span>Reviews{pendingReviews ? ` · ${pendingReviews} new` : ""}</span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M9 5l7 7-7 7" /></svg></Link>
+      <Link href="/admin/fans" className="menu-link" style={{ gridColumn: "1 / -1" }}><span>Text list &amp; bake ideas{newIdeas ? ` · ${newIdeas} new` : ""}</span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M9 5l7 7-7 7" /></svg></Link>
     </nav>
   );
 

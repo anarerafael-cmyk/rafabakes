@@ -1,6 +1,7 @@
 import { NextResponse, after } from "next/server";
 import { alertOrder } from "@/lib/email";
 import { getDb, getStripe, siteUrl } from "@/lib/server";
+import { TEXT_CONSENT, toE164 } from "@/lib/phone";
 import type { PaymentMethod } from "@/lib/types";
 
 type Body = {
@@ -56,6 +57,15 @@ export async function POST(req: Request) {
   }
 
   const order = (data as { order_id: string; order_code: string; total_cents: number }[])[0];
+
+  // Opted in to drop texts at checkout: add them to the text list.
+  const e164 = toE164(phone);
+  if (b.wantsTexts && e164) {
+    await db.from("subscribers").upsert(
+      { phone: e164, name, source: "checkout", consent_text: TEXT_CONSENT, unsubscribed_at: null },
+      { onConflict: "phone" },
+    );
+  }
 
   // Email Rafael after the response is sent, so the customer isn't kept waiting.
   after(() => alertOrder(order.order_id, "new"));

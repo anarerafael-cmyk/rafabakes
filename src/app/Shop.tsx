@@ -4,6 +4,9 @@ import { useMemo, useState } from "react";
 import { Drop, PaymentMethod, formatDropTime, money } from "@/lib/types";
 import { SITE } from "@/lib/site";
 import { BackArrow, Peaks, Ribbon, Ridge } from "./ui";
+import { SuggestBox, TextSignup } from "./Community";
+import Link from "next/link";
+import { TEXT_CONSENT } from "@/lib/phone";
 
 type Props = { drop: Drop; preview: boolean; venmo: string; zelle: string; cardEnabled: boolean; reviews?: React.ReactNode };
 
@@ -22,7 +25,7 @@ export default function Shop({ drop, preview, venmo, zelle, cardEnabled, reviews
   const [slot, setSlot] = useState(drop.pickupSlots[0] ?? drop.pickupLabel);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
-  const [wantsTexts, setWantsTexts] = useState(true);
+  const [wantsTexts, setWantsTexts] = useState(false);
   const methods = useMemo(() => {
     const m: { id: PaymentMethod; title: string; short: string; sub: string }[] = [];
     if (cardEnabled || preview) m.push({ id: "card", title: "Card or Apple Pay", short: "card", sub: "Pay now, secured by Stripe" });
@@ -114,9 +117,9 @@ export default function Shop({ drop, preview, venmo, zelle, cardEnabled, reviews
               <label htmlFor="phone">Phone, for your pickup reminder</label>
               <input id="phone" className="input" type="tel" autoComplete="tel" required value={phone} onChange={(e) => setPhone(e.target.value)} />
             </div>
-            <label className="check">
-              <input type="checkbox" checked={wantsTexts} onChange={(e) => setWantsTexts(e.target.checked)} />
-              Text me when the next drop opens
+            <label className="check" style={{ alignItems: "flex-start", fontSize: 12, fontWeight: 600, lineHeight: 1.45 }}>
+              <input type="checkbox" checked={wantsTexts} onChange={(e) => setWantsTexts(e.target.checked)} style={{ marginTop: 2, flex: "none" }} />
+              <span><b style={{ fontSize: 14 }}>Also text me when the next drop opens.</b> {TEXT_CONSENT} <Link href="/terms">Terms &amp; privacy</Link>.</span>
             </label>
           </div>
 
@@ -223,6 +226,8 @@ export default function Shop({ drop, preview, venmo, zelle, cardEnabled, reviews
         </div>
       </section>
 
+      <TextSignup />
+
       <div style={{ marginTop: 18 }}>
         <Ridge />
         <section className="dark about">
@@ -236,9 +241,12 @@ export default function Shop({ drop, preview, venmo, zelle, cardEnabled, reviews
 
       {reviews}
 
+      <SuggestBox />
+
       <p className="made-in"><Peaks />baked with love in colorado</p>
       <p className="fineprint">
         Made in a home kitchen that is not subject to state licensure or inspection and that may also process common food allergens.
+        {" "}<Link href="/terms">Terms &amp; privacy</Link>
       </p>
 
       {count > 0 && (

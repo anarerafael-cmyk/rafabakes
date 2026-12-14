@@ -14,6 +14,10 @@ export const SITE = {
   // "How it works", step 2.
   bakeStep: "Small batches, made just for that week's orders.",
 
+  // Shown on the Terms & privacy page so customers (and phone carriers) can reach you.
+  // Put a real email here before registering for texting.
+  contactEmail: "",
+
   // Shown after someone posts a review.
   reviewThanks: "thank you for taking the time. every review helps me bake better.",
 };

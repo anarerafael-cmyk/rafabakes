@@ -5,6 +5,8 @@ import { formatDropTime } from "@/lib/types";
 import Reviews from "./Reviews";
 import Shop from "./Shop";
 import { Peaks, Ribbon, Ridge } from "./ui";
+import { SuggestBox, TextSignup } from "./Community";
+import Link from "next/link";
 
 export const dynamic = "force-dynamic"; // always show live stock
 
@@ -34,6 +36,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
             </p>
           </div>
         </section>
+        <TextSignup highlight />
         <Ribbon words={SITE.ribbon} />
         <div style={{ marginTop: 18 }}>
           <Ridge />
@@ -46,7 +49,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
           </section>
         </div>
         {reviews}
+        <SuggestBox />
         <p className="made-in"><Peaks />baked with love in colorado</p>
+        <p className="fineprint"><Link href="/terms">Terms &amp; privacy</Link></p>
       </main>
     );
   }
