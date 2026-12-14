@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getDb } from "@/lib/server";
 import { money } from "@/lib/types";
 import { Ridge } from "../../ui";
+import ShareCard from "./ShareCard";
 
 export const dynamic = "force-dynamic";
 
@@ -168,6 +169,8 @@ export default async function OrderPage({
           </div>
         </div>
       </section>
+
+      {!cancelled && <ShareCard />}
 
       {!cancelled && (
         <Link className="cta ghost" href={`/?review=${order.id}#reviews`}>

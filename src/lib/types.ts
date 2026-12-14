@@ -7,6 +7,8 @@ export type DropItem = {
   imageUrl: string | null;
   badge: string | null;
   left: number;
+  productId?: string;
+  cap?: number;
 };
 
 export type Drop = {

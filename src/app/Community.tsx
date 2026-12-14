@@ -20,7 +20,7 @@ async function post(url: string, body: unknown) {
 }
 
 /** "Get a text when the next drop opens" card. */
-export function TextSignup({ highlight = false }: { highlight?: boolean }) {
+export function TextSignup({ highlight = false, title = "never miss a drop", sub = "Get a text the moment a new drop opens." }: { highlight?: boolean; title?: string; sub?: string }) {
   const [phone, setPhone] = useState("");
   const [name, setName] = useState("");
   const [agree, setAgree] = useState(false);
@@ -48,12 +48,12 @@ export function TextSignup({ highlight = false }: { highlight?: boolean }) {
       {done ? (
         <div role="status" style={{ display: "flex", flexDirection: "column", gap: 6 }}>
           <h2 style={{ fontSize: 24 }}>you&apos;re on the list!</h2>
-          <p style={{ margin: 0, fontSize: 15, fontWeight: 600 }}>I&apos;ll text you as soon as the next drop opens, before things sell out.</p>
+          <p style={{ margin: 0, fontSize: 15, fontWeight: 600 }}>I&apos;ll text you as soon as the next drop opens.</p>
         </div>
       ) : (
         <form onSubmit={submit} style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-          <h2 style={{ fontSize: 24 }}>never miss a drop</h2>
-          <p style={{ margin: 0, fontSize: 14, color: "var(--body)" }}>Get a text the moment a new drop opens. Bakes sell out fast.</p>
+          <h2 style={{ fontSize: 24 }}>{title}</h2>
+          <p style={{ margin: 0, fontSize: 14, color: "var(--body)" }}>{sub}</p>
           <div className="two-col">
             <div className="field">
               <label htmlFor="ts-phone">Phone</label>
@@ -84,7 +84,7 @@ const KINDS = [
 ] as const;
 
 /** "What should I bake next?" card. */
-export function SuggestBox() {
+export function SuggestBox({ embedded = false }: { embedded?: boolean }) {
   const [kind, setKind] = useState<(typeof KINDS)[number]["id"]>("bake");
   const [body, setBody] = useState("");
   const [name, setName] = useState("");
@@ -111,7 +111,7 @@ export function SuggestBox() {
   const placeholder = kind === "inclusion" ? "e.g. jalapeño cheddar, cinnamon raisin, olive & rosemary" : kind === "bake" ? "e.g. focaccia, bagels, snickerdoodles" : "Tell me anything!";
 
   return (
-    <section id="ideas" className="card panel" style={{ background: "var(--sky)", display: "flex", flexDirection: "column", gap: 10 }}>
+    <section id="ideas" className={embedded ? "" : "card panel"} style={{ background: embedded ? "transparent" : "var(--sky)", display: "flex", flexDirection: "column", gap: 10 }}>
       {done ? (
         <div role="status" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           <h2 style={{ fontSize: 24 }}>ooh, good one!</h2>
@@ -120,8 +120,10 @@ export function SuggestBox() {
         </div>
       ) : (
         <form onSubmit={submit} style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-          <h2 style={{ fontSize: 24 }}>what should i bake next?</h2>
-          <p style={{ margin: 0, fontSize: 14, fontWeight: 600 }}>Got a craving? Suggest a new bake or a mix-in for the bread.</p>
+          {embedded
+            ? <b style={{ fontSize: 15 }}>Suggest your own</b>
+            : <><h2 style={{ fontSize: 24 }}>what should i bake next?</h2>
+                <p style={{ margin: 0, fontSize: 14, fontWeight: 600 }}>Got a craving? Suggest a new bake or a mix-in for the bread.</p></>}
           <div className="toggle" role="group" aria-label="What kind of idea" style={{ alignSelf: "flex-start", flexWrap: "wrap", background: "#fff" }}>
             {KINDS.map((k) => (
               <button key={k.id} type="button" aria-pressed={kind === k.id} onClick={() => setKind(k.id)} style={{ minHeight: 40 }}>{k.label}</button>

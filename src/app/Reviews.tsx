@@ -22,6 +22,7 @@ export default function Reviews({ reviews, average, total, orderToken }: {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [sentName, setSentName] = useState<string | null>(null);
+  const [open, setOpen] = useState(Boolean(orderToken));
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -71,9 +72,13 @@ export default function Reviews({ reviews, average, total, orderToken }: {
           <b className="display" style={{ fontSize: 24 }}>thanks, {sentName}!</b>
           <span style={{ fontSize: 15, fontWeight: 600 }}>{SITE.reviewThanks}</span>
         </div>
+      ) : !open ? (
+        <button type="button" className="cta ghost" onClick={() => setOpen(true)}>
+          <span style={{ color: "var(--caramel)" }}>★</span> {reviews.length ? "Leave a review" : "Be the first to leave a review"}
+        </button>
       ) : (
         <form onSubmit={submit} className="card summary" style={{ gap: 10 }}>
-          <span className="display" style={{ fontSize: 22 }}>{reviews.length ? "leave a review" : "be the first to leave a review"}</span>
+          <span className="display" style={{ fontSize: 22 }}>leave a review</span>
           <fieldset style={{ border: "none", margin: 0, padding: 0 }}>
             <legend style={{ fontSize: 13, fontWeight: 800, marginBottom: 4 }}>Your rating</legend>
             <div style={{ display: "flex", gap: 2 }}>
@@ -99,6 +104,7 @@ export default function Reviews({ reviews, average, total, orderToken }: {
           </div>
           {error && <div className="error" role="alert">{error}</div>}
           <button className="cta" style={{ fontSize: 18, minHeight: 54 }} disabled={busy}>{busy ? "Sending…" : "Post review"}</button>
+          <button type="button" className="link-btn" style={{ alignSelf: "center" }} onClick={() => setOpen(false)}>Cancel</button>
         </form>
       )}
     </section>

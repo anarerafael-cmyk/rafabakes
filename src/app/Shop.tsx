@@ -4,11 +4,11 @@ import { useMemo, useState } from "react";
 import { Drop, PaymentMethod, formatDropTime, money } from "@/lib/types";
 import { SITE } from "@/lib/site";
 import { BackArrow, Peaks, Ribbon, Ridge } from "./ui";
-import { SuggestBox, TextSignup } from "./Community";
+import { TextSignup } from "./Community";
 import Link from "next/link";
 import { TEXT_CONSENT } from "@/lib/phone";
 
-type Props = { drop: Drop; preview: boolean; venmo: string; zelle: string; cardEnabled: boolean; reviews?: React.ReactNode };
+type Props = { drop: Drop; preview: boolean; venmo: string; zelle: string; cardEnabled: boolean; reviews?: React.ReactNode; vote?: React.ReactNode };
 
 const CookieIcon = () => (
   <svg aria-hidden="true" width="56" height="56" viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="3"><circle cx="32" cy="32" r="24" /><circle cx="24" cy="26" r="3" fill="currentColor" /><circle cx="38" cy="22" r="2.5" fill="currentColor" /><circle cx="40" cy="38" r="3" fill="currentColor" /><circle cx="26" cy="41" r="2.5" fill="currentColor" /></svg>
@@ -19,7 +19,7 @@ function joinWords(words: string[]) {
   return words.slice(0, -1).join(", ") + " or " + words[words.length - 1];
 }
 
-export default function Shop({ drop, preview, venmo, zelle, cardEnabled, reviews }: Props) {
+export default function Shop({ drop, preview, venmo, zelle, cardEnabled, reviews, vote }: Props) {
   const [qty, setQty] = useState<Record<string, number>>({});
   const [step, setStep] = useState<"menu" | "checkout">("menu");
   const [slot, setSlot] = useState(drop.pickupSlots[0] ?? drop.pickupLabel);
@@ -185,18 +185,19 @@ export default function Shop({ drop, preview, venmo, zelle, cardEnabled, reviews
         {drop.items.map((i) => {
           const n = qty[i.dropItemId] ?? 0;
           return (
-            <article className="card" key={i.dropItemId}>
-              <div className="item-media">
+            <article className="card" key={i.dropItemId} style={{ position: "relative" }}>
+              <div className={`item-media${i.left === 0 ? " faded" : ""}`}>
                 {i.imageUrl ? (
                   <img className="item-photo" src={i.imageUrl} alt={i.name} />
                 ) : (
                   <div className="item-photo placeholder" aria-hidden="true"><CookieIcon /></div>
                 )}
                 {i.badge && <span className="chip item-badge" style={{ background: i.badge.toLowerCase().includes("new") ? "var(--sky)" : "var(--butter)" }}>{i.badge}</span>}
-                <span className="price-sticker sticker">{money(i.priceCents)}</span>
+                {i.left > 0 && <span className="price-sticker sticker">{money(i.priceCents)}</span>}
               </div>
+              {i.left === 0 && <span className="stamp">SOLD OUT</span>}
               <div className="item-body">
-                <h3>{i.name}</h3>
+                <h3 style={i.left === 0 ? { color: "var(--muted)" } : undefined}>{i.name}</h3>
                 {i.description && <p className="desc">{i.description}</p>}
                 {i.allergens.length > 0 && <p className="allergens">Contains: {i.allergens.join(", ")}</p>}
                 <div className="item-foot">
@@ -208,7 +209,7 @@ export default function Shop({ drop, preview, venmo, zelle, cardEnabled, reviews
                       <button className="plus" aria-label={`Add one ${i.name}`} onClick={() => change(i.dropItemId, 1, i.left)} disabled={n >= i.left}>+</button>
                     </div>
                   ) : (
-                    <span className="soldout">sold out</span>
+                    <a href="#texts" className="soldout" style={{ color: "var(--ink)" }}>Get a text when it&apos;s back →</a>
                   )}
                 </div>
               </div>
@@ -239,9 +240,9 @@ export default function Shop({ drop, preview, venmo, zelle, cardEnabled, reviews
         </section>
       </div>
 
-      {reviews}
+      {vote}
 
-      <SuggestBox />
+      {reviews}
 
       <p className="made-in"><Peaks />baked with love in colorado</p>
       <p className="fineprint">
