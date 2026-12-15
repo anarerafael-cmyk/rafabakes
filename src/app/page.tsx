@@ -52,7 +52,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
         {vote}
         {reviews}
         <p className="made-in"><Peaks />baked with love in colorado</p>
-        <p className="fineprint"><Link href="/terms">Terms &amp; privacy</Link></p>
+        <p className="fineprint"><Link href="/terms">Terms</Link> &amp; <Link href="/privacy">Privacy Policy</Link></p>
       </main>
     );
   }

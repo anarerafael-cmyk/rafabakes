@@ -14,4 +14,8 @@ export function prettyPhone(e164: string) {
 
 /** The exact words people agree to when they sign up for drop texts. */
 export const TEXT_CONSENT =
-  "I agree to get texts from rafa bakes when a new drop opens (about 1–2 a week). Msg & data rates may apply. Reply STOP to opt out, HELP for help.";
+  "I agree to get recurring texts from rafa sourdough & cookies (rafa bakes) when a new drop opens, about 1–2 a week. Consent is not a condition of purchase. Msg & data rates may apply. Reply STOP to opt out, HELP for help.";
+
+/** Shown under the checkout phone box: order texts. */
+export const ORDER_TEXT_NOTE =
+  "We'll text you an order confirmation and a pickup reminder with the location. Msg & data rates may apply. Reply STOP to opt out.";

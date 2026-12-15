@@ -66,7 +66,7 @@ export function TextSignup({ highlight = false, title = "never miss a drop", sub
           </div>
           <label className="check" style={{ alignItems: "flex-start", fontSize: 12, fontWeight: 600, lineHeight: 1.45 }}>
             <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} required style={{ marginTop: 2, flex: "none" }} />
-            <span>{TEXT_CONSENT} <Link href="/terms">Terms &amp; privacy</Link>.</span>
+            <span>{TEXT_CONSENT} <Link href="/terms">Terms</Link> &amp; <Link href="/privacy">Privacy Policy</Link>.</span>
           </label>
           <Honeypot id="ts-site" value={website} onChange={setWebsite} />
           {error && <div className="error" role="alert">{error}</div>}

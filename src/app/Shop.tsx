@@ -6,7 +6,7 @@ import { SITE } from "@/lib/site";
 import { BackArrow, Peaks, Ribbon, Ridge } from "./ui";
 import { TextSignup } from "./Community";
 import Link from "next/link";
-import { TEXT_CONSENT } from "@/lib/phone";
+import { ORDER_TEXT_NOTE, TEXT_CONSENT } from "@/lib/phone";
 
 type Props = { drop: Drop; preview: boolean; venmo: string; zelle: string; cardEnabled: boolean; reviews?: React.ReactNode; vote?: React.ReactNode };
 
@@ -116,10 +116,11 @@ export default function Shop({ drop, preview, venmo, zelle, cardEnabled, reviews
             <div className="field">
               <label htmlFor="phone">Phone, for your pickup reminder</label>
               <input id="phone" className="input" type="tel" autoComplete="tel" required value={phone} onChange={(e) => setPhone(e.target.value)} />
+              <p className="allergens" style={{ margin: "4px 0 0" }}>{ORDER_TEXT_NOTE} <Link href="/terms">Terms</Link> &amp; <Link href="/privacy">Privacy Policy</Link>.</p>
             </div>
             <label className="check" style={{ alignItems: "flex-start", fontSize: 12, fontWeight: 600, lineHeight: 1.45 }}>
               <input type="checkbox" checked={wantsTexts} onChange={(e) => setWantsTexts(e.target.checked)} style={{ marginTop: 2, flex: "none" }} />
-              <span><b style={{ fontSize: 14 }}>Also text me when the next drop opens.</b> {TEXT_CONSENT} <Link href="/terms">Terms &amp; privacy</Link>.</span>
+              <span><b style={{ fontSize: 14 }}>Also text me when the next drop opens.</b> {TEXT_CONSENT} <Link href="/terms">Terms</Link> &amp; <Link href="/privacy">Privacy Policy</Link>.</span>
             </label>
           </div>
 
@@ -247,7 +248,7 @@ export default function Shop({ drop, preview, venmo, zelle, cardEnabled, reviews
       <p className="made-in"><Peaks />baked with love in colorado</p>
       <p className="fineprint">
         Made in a home kitchen that is not subject to state licensure or inspection and that may also process common food allergens.
-        {" "}<Link href="/terms">Terms &amp; privacy</Link>
+        {" "}<Link href="/terms">Terms</Link> &amp; <Link href="/privacy">Privacy Policy</Link>
       </p>
 
       {count > 0 && (
