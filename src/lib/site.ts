@@ -16,7 +16,7 @@ export const SITE = {
 
   // Shown on the Terms & privacy page so customers (and phone carriers) can reach you.
   // Put a real email here before registering for texting.
-  contactEmail: "",
+  contactEmail: "hello@rafaelanare.com",
 
   // Shown after someone posts a review.
   reviewThanks: "thank you for taking the time. every review helps me bake better.",
