@@ -10,6 +10,23 @@ export function smsReady() {
 
 const OPTED_OUT = 21610; // Twilio: this person replied STOP
 
+/** They replied STOP: off the drop list, and flagged so Rafael knows order texts won't reach them. */
+export async function markOptedOut(phone: string) {
+  const db = getDb();
+  if (!db) return;
+  const now = new Date().toISOString();
+  await db.from("subscribers").update({ unsubscribed_at: now }).eq("phone", phone).is("unsubscribed_at", null);
+  await db.from("sms_optouts").upsert({ phone, opted_out_at: now }, { onConflict: "phone" });
+}
+
+/** They replied START: texts work again, and they're back on the drop list if they were on it before. */
+export async function markOptedIn(phone: string) {
+  const db = getDb();
+  if (!db) return;
+  await db.from("sms_optouts").delete().eq("phone", phone);
+  await db.from("subscribers").update({ unsubscribed_at: null }).eq("phone", phone);
+}
+
 /**
  * Swaps fancy punctuation (– ’ “ … and emoji-free lookalikes) for plain ASCII. One fancy character
  * makes a whole text bill at 70 characters per segment instead of 160, roughly doubling the cost.
@@ -42,7 +59,7 @@ export async function sendSms(phone: string, body: string): Promise<boolean> {
     const err = await res.json().catch(() => ({}));
     if (err?.code === OPTED_OUT) {
       // Keep the text list in step with Twilio's STOP list.
-      await getDb()?.from("subscribers").update({ unsubscribed_at: new Date().toISOString() }).eq("phone", to).is("unsubscribed_at", null);
+      await markOptedOut(to);
     } else {
       console.error("text failed", res.status, err?.code, err?.message);
     }

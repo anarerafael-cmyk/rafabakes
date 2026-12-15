@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { adminConfigured, isAdmin } from "@/lib/auth";
 import { getDb } from "@/lib/server";
+import { toE164 } from "@/lib/phone";
 import { formatDropTime, money } from "@/lib/types";
 import AdminHeader from "./Header";
 import IngredientList, { type BakeNeeds } from "./IngredientList";
@@ -116,6 +117,14 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
 
   // Fails quietly (no count) until the text list table exists.
   const { count: listSize } = await db.from("subscribers").select("id", { count: "exact", head: true }).is("unsubscribed_at", null);
+  // Who replied STOP: texts can't reach them, so Rafael should message them himself.
+  // Fails quietly (nobody flagged) until 008-text-optouts.sql has been run.
+  const orderPhones = [...new Set(live.map((o) => toE164(o.customer_phone)).filter(Boolean))] as string[];
+  const { data: optRows } = orderPhones.length
+    ? await db.from("sms_optouts").select("phone").in("phone", orderPhones)
+    : { data: [] as { phone: string }[] };
+  const optedOut = new Set((optRows ?? []).map((r) => r.phone as string));
+  const cantText = (phone: string) => optedOut.has(toE164(phone) ?? "");
   const realOrders = live.filter((o) => !(o.status === "pending" && o.payment_method === "card"));
 
   const isOpen = new Date(drop.opens_at) <= new Date() && new Date(drop.closes_at) > new Date();
@@ -216,6 +225,9 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
               <span style={{ fontSize: 12, color: "var(--body)" }}>
                 {o.pickup_slot} · {o.code} · <a href={`sms:${o.customer_phone}`}>{o.customer_phone}</a>
               </span>
+              {cantText(o.customer_phone) && (
+                <span className="badge due" style={{ alignSelf: "flex-start" }}>replied STOP · text them yourself</span>
+              )}
               <div className="line" style={{ alignItems: "center", flexWrap: "wrap" }}>
                 <span className={`badge ${o.status === "paid" ? "ok" : "due"}`}>
                   {o.status === "paid" ? `paid · ${METHOD[o.payment_method]}` : abandoned ? "card checkout not finished" : `${METHOD[o.payment_method]} · not yet paid`}
