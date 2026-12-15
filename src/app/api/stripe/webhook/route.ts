@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import type Stripe from "stripe";
 import { alertOrder } from "@/lib/email";
 import { getDb, getStripe } from "@/lib/server";
+import { textOrderConfirmation } from "@/lib/sms";
 
 // Stripe calls this when a card payment finishes, so orders get marked paid on their own.
 export async function POST(req: Request) {
@@ -30,7 +31,10 @@ export async function POST(req: Request) {
       .eq("status", "pending")
       .select("id");
     // Only email once, even if Stripe sends the event twice.
-    if (updated?.length) await alertOrder(orderId, "paid");
+    if (updated?.length) {
+      await alertOrder(orderId, "paid");
+      await textOrderConfirmation(orderId);
+    }
   }
 
   // Abandoned card checkout: free the loaves back up for other customers.

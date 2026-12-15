@@ -3,6 +3,7 @@ import { alertOrder } from "@/lib/email";
 import { getDb, getStripe, siteUrl } from "@/lib/server";
 import { TEXT_CONSENT, toE164 } from "@/lib/phone";
 import type { PaymentMethod } from "@/lib/types";
+import { isNewSubscriber, sendSms, textOrderConfirmation, welcomeText } from "@/lib/sms";
 
 type Body = {
   dropId: string;
@@ -61,6 +62,8 @@ export async function POST(req: Request) {
   // Opted in to drop texts at checkout: add them to the text list.
   const e164 = toE164(phone);
   if (b.wantsTexts && e164) {
+    const isNew = await isNewSubscriber(e164);
+    if (isNew) after(() => sendSms(e164, welcomeText()));
     await db.from("subscribers").upsert(
       { phone: e164, name, source: "checkout", consent_text: TEXT_CONSENT, unsubscribed_at: null },
       { onConflict: "phone" },
@@ -69,6 +72,8 @@ export async function POST(req: Request) {
 
   // Email Rafael after the response is sent, so the customer isn't kept waiting.
   after(() => alertOrder(order.order_id, "new"));
+  // Card orders get their confirmation text once the payment goes through (Stripe webhook).
+  if (b.method !== "card") after(() => textOrderConfirmation(order.order_id));
 
   if (b.method !== "card") {
     return NextResponse.json({ redirect: `/order/${order.order_code}` });

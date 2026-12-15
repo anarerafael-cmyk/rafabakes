@@ -1,6 +1,7 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { getDb } from "@/lib/server";
 import { TEXT_CONSENT, toE164 } from "@/lib/phone";
+import { isNewSubscriber, sendSms, welcomeText } from "@/lib/sms";
 
 const fail = (error: string, status = 400) => NextResponse.json({ error }, { status });
 
@@ -21,6 +22,7 @@ export async function POST(req: Request) {
   const db = getDb();
   if (!db) return fail("Sign-ups aren't switched on yet.", 503);
 
+  const isNew = await isNewSubscriber(phone);
   // Signing up again re-subscribes someone who opted out earlier.
   const { error } = await db.from("subscribers").upsert(
     { phone, name, source: "signup", consent_text: TEXT_CONSENT, unsubscribed_at: null, created_at: new Date().toISOString() },
@@ -30,5 +32,6 @@ export async function POST(req: Request) {
     console.error("subscribe failed", error);
     return fail("We couldn't sign you up. Please try again.", 500);
   }
+  if (isNew) after(() => sendSms(phone, welcomeText()));
   return NextResponse.json({ ok: true });
 }

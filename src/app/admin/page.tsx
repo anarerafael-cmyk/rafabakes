@@ -6,6 +6,7 @@ import { formatDropTime, money } from "@/lib/types";
 import AdminHeader from "./Header";
 import IngredientList, { type BakeNeeds } from "./IngredientList";
 import LoginForm from "./LoginForm";
+import TextsCard from "./TextsCard";
 import { cancelOrder, closeDropNow, deleteEmptyDrop, markPaid, markUnpaid } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -14,7 +15,7 @@ export const metadata: Metadata = { title: "baker view · rafa", robots: { index
 type OrderRow = {
   id: string; code: string; customer_name: string; customer_phone: string; pickup_slot: string;
   payment_method: "card" | "venmo" | "zelle"; status: "pending" | "paid" | "cancelled";
-  total_cents: number; created_at: string;
+  total_cents: number; created_at: string; reminder_texted_at?: string | null;
   order_items: { product_name: string; quantity: number; drop_item_id: string }[];
 };
 
@@ -84,7 +85,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
 
   const [{ data: orderData }, { data: caps }] = await Promise.all([
     db.from("orders")
-      .select("id, code, customer_name, customer_phone, pickup_slot, payment_method, status, total_cents, created_at, order_items(product_name, quantity, drop_item_id)")
+      .select("*, order_items(product_name, quantity, drop_item_id)")
       .eq("drop_id", drop.id)
       .order("created_at", { ascending: false }),
     db.from("drop_items").select("id, cap, sort, product_id, products(*)").eq("drop_id", drop.id).order("sort"),
@@ -112,6 +113,10 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     ingredients: (recipeRows ?? []).filter((r) => r.product_id === b.productId)
       .map((r) => ({ name: r.name as string, amount: Number(r.amount), unit: r.unit as "g" | "ml" | "each" })),
   }));
+
+  // Fails quietly (no count) until the text list table exists.
+  const { count: listSize } = await db.from("subscribers").select("id", { count: "exact", head: true }).is("unsubscribed_at", null);
+  const realOrders = live.filter((o) => !(o.status === "pending" && o.payment_method === "card"));
 
   const isOpen = new Date(drop.opens_at) <= new Date() && new Date(drop.closes_at) > new Date();
   const sorted = [...live].sort((a, b) => Number(a.status === "paid") - Number(b.status === "paid"));
@@ -165,6 +170,9 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       {drop.id !== shopDrop.id && (
         <div className="notice">You&apos;re looking at an older or extra drop. <Link href="/admin">Back to the one the shop is selling</Link>.</div>
       )}
+
+      <TextsCard drop={drop} productNames={bake.map((b) => b.name)} listSize={listSize ?? 0}
+                 orders={{ total: realOrders.length, reminded: realOrders.filter((o) => o.reminder_texted_at).length }} />
 
       <section className="card panel" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
