@@ -10,6 +10,20 @@ export function smsReady() {
 
 const OPTED_OUT = 21610; // Twilio: this person replied STOP
 
+/**
+ * Swaps fancy punctuation (– ’ “ … and emoji-free lookalikes) for plain ASCII. One fancy character
+ * makes a whole text bill at 70 characters per segment instead of 160, roughly doubling the cost.
+ */
+export function plainText(body: string) {
+  return body
+    .replace(/[\u2013\u2014\u2212]/g, "-")
+    .replace(/[\u2018\u2019\u02BC]/g, "'")
+    .replace(/[\u201C\u201D]/g, '"')
+    .replace(/\u2026/g, "...")
+    .replace(/[\u00A0\u202F]/g, " ")
+    .replace(/[\u00B7\u2022]/g, "-");
+}
+
 /** Sends one text. Never throws: a texting problem must not break an order. */
 export async function sendSms(phone: string, body: string): Promise<boolean> {
   const to = toE164(phone);
@@ -22,7 +36,7 @@ export async function sendSms(phone: string, body: string): Promise<boolean> {
         Authorization: "Basic " + Buffer.from(`${sid}:${process.env.TWILIO_AUTH_TOKEN}`).toString("base64"),
         "Content-Type": "application/x-www-form-urlencoded",
       },
-      body: new URLSearchParams({ To: to, MessagingServiceSid: process.env.TWILIO_MESSAGING_SERVICE_SID!, Body: body }),
+      body: new URLSearchParams({ To: to, MessagingServiceSid: process.env.TWILIO_MESSAGING_SERVICE_SID!, Body: plainText(body) }),
     });
     if (res.ok) return true;
     const err = await res.json().catch(() => ({}));
